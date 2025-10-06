@@ -1,60 +1,58 @@
-document.addEventListener("DOMContentLoaded", () => {
-  console.log("✅ JS подключен");
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('JS подключен');
 
-  const toggleBtn = document.querySelector(".brands__toggle");
-  const list = document.querySelector(".brands__list");
-  const text = toggleBtn?.querySelector(".brands__text");
-  const dotsContainer = document.querySelector(".brands__dots");
+  const toggleBtn = document.querySelector('.brands__toggle');
+  const list = document.querySelector('.brands__list');
+  const text = toggleBtn?.querySelector('.brands__text');
 
-  if (toggleBtn) {
-    toggleBtn.addEventListener("click", () => {
-      list.classList.toggle("show-all");
-      toggleBtn.classList.toggle("expanded");
-
-      if (list.classList.contains("show-all")) {
-        text.textContent = "Скрыть";
-      } else {
-        text.textContent = "Показать всё";
-      }
+  if (toggleBtn && list) {
+    toggleBtn.addEventListener('click', () => {
+      list.classList.toggle('show-all');
+      toggleBtn.classList.toggle('expanded');
+      text.textContent = list.classList.contains('show-all') ? 'Скрыть' : 'Показать всё';
     });
   }
 
-  if (window.innerWidth < 768) {
-    const items = Array.from(list.querySelectorAll(".brands__item"));
-    const dots = [];
-    const TOTAL_DOTS = items.length;
-    const GAP = 32; 
+  let brandsSwiper = null;
 
-    dotsContainer.innerHTML = "";
-    for (let i = 0; i < TOTAL_DOTS; i++) {
-      const dot = document.createElement("span");
-      if (i === 0) dot.classList.add("active");
-      dotsContainer.appendChild(dot);
-      dots.push(dot);
-     
-      dot.addEventListener("click", () => {
-        const itemWidth = items[0].offsetWidth + GAP;
-        list.scrollTo({
-          left: i * itemWidth,
-          behavior: "smooth",
+  const initSwiper = () => {
+    if (window.innerWidth < 768) {
+      if (!brandsSwiper) {
+        brandsSwiper = new Swiper('.brands__slider', {
+          slidesPerView: 'auto',
+          spaceBetween: 16,
+          watchOverflow: false,
+          pagination: {
+            el: '.brands__dots',
+            clickable: true,
+          },
+          on: {
+            init(swiper) {
+              swiper.update();
+              swiper.pagination.render();
+              swiper.pagination.update();
+              console.log('Swiper работает');
+            },
+            slideChange(swiper) {
+              console.log('Активный слайд:', swiper.activeIndex);
+            }
+          }
         });
-      });
+      }
+    } else {
+      if (brandsSwiper) {
+        brandsSwiper.destroy(true, true);
+        brandsSwiper = null;
+        console.log('Swiper уничтожен');
+      }
     }
+  };
 
-    const getIndex = () => {
-      const itemWidth = items[0].offsetWidth + GAP;
-      let idx = Math.round(list.scrollLeft / itemWidth);
-      if (idx < 0) idx = 0;
-      if (idx > TOTAL_DOTS - 1) idx = TOTAL_DOTS - 1;
-      return idx;
-    };
-    
-    const updateDots = () => {
-      const idx = getIndex();
-      dots.forEach(dot => dot.classList.remove("active"));
-      if (dots[idx]) dots[idx].classList.add("active");
-    };
+  initSwiper();
 
-    list.addEventListener("scroll", updateDots, { passive: true });
-  }
+  let resizeTimeout;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(initSwiper, 200);
+  });
 });
